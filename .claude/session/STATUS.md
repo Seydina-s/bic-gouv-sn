@@ -1,13 +1,13 @@
 # Reprise — Bic Gouv SN
 
-**Mis à jour** : 23/12/2026 vers 15 h 20 · **Mode** : standard · **main** : OPS-04 (#467, déployé le 23/12 à 15 h 13), après SEC-01 (#468). Historique : `HISTORIQUE.md` (à ne lire que pour un besoin précis). Méthode : skill `session-rotation`.
+**Mis à jour** : 23/12/2026 vers 15 h 50 · **Mode** : standard · **main** : OPS-04 (#467, déployé le 23/12 à 15 h 13), après SEC-01 (#468). Historique : `HISTORIQUE.md` (à ne lire que pour un besoin précis). Méthode : skill `session-rotation`.
 
 ## État
 - Services locaux (`bash /c/Users/HP/bgs-ops/services.sh` relance ce qui est tombé, et la tâche Windows « BGS watchdog » le fait toutes les 10 minutes) : API 3100, console 3001, surveillance des sites, filtre public 3200 + tunnel ngrok, boucle des voix. L'ordinateur se met en veille (rien ne tourne alors).
 - **23/12 : deuxième panne de collecte, du 23/11 au 23/12** (ERREURS.md, 23/12) : après un redémarrage, le numéro de processus inscrit dans `.data/news.json.watch.lock` (4084) appartenait à vMix ; chaque relance refusait de démarrer. Verrou retiré à la main, surveillance relancée à 13 h 04 ; passage complet à 13 h 55, 0 échec ; articles des 22 et 23/12 dans l'app ; `watchdog.log` : « collection back ».
 - **OPS-04 en service (#467, déployé le 23/12 à 15 h 13)** : battement de cœur du verrou (`services/ingestion/src/lib/single-instance.ts`) ; vérifié en vrai : `.data/news.json.watch.lock` réécrit à 15 h 13 min 27 s puis 15 h 15 min 27 s ; passage de collecte sans échec.
 - **SEC-01 fusionné (#468)** : audit des dépendances à zéro faille haute ou critique, sans exception nouvelle (pnpm 12.30.1, versions forcées, css-select 7 sous react-native-svg ; decisions.md 23/12).
-- **Clé Anthropic refusée depuis le 23/12 à 13 h 42 (OPS-05, point 75)** : « 401 invalid x-api-key » dans `api.log` (assistant `unavailable`, vérifié par `POST /v1/assistant/answers`) et `watch.log` (traductions en et wo des nouveaux articles). Elle marchait encore le 23/11. L'utilisateur seul la remplace ; ensuite redémarrer l'API et la surveillance, vraie question de contrôle.
+- **OPS-05 réglé (23/12)** : clé Anthropic refusée de 13 h 42 à 15 h 43, remplacée par l'utilisateur ; API et surveillance redémarrées ; « dernier Conseil des ministres » → `answered` avec sa source ; traduction de 15 h 44 sans 401 (en 50, wo 50 envoyés).
 - **Chien de garde (hors dépôt, `C:\Users\HP\bgs-ops`)** : alerte répétée toutes les 24 heures tant que la collecte est arrêtée, par avertissement Windows **et e-mail** (`alert-mail.ps1`, OPS-03, canal choisi par l'utilisateur le 23/12), e-mail « la collecte a repris » ; résultat de chaque envoi noté dans `logs/watchdog.log`. Essayé sur une copie isolée avec un faux état (4 cas conformes). Réglages : `bgs-ops/alert-mail.env`, **rempli par l'utilisateur seul, jamais lu** (mode d'emploi dans `bgs-ops/README.md`). Tant qu'il manque : « mail not configured » au journal.
 - **Serveur des voix (`95.216.167.95`) : abonnement expiré** (l'utilisateur, 23/12, non renouvelé). Son adresse répond avec une autre identité SSH (« REMOTE HOST IDENTIFICATION HAS CHANGED ») : **ne jamais accepter la nouvelle clé ni modifier `known_hosts`** ; la connexion échoue avant toute authentification. La boucle des voix est relancée toutes les 10 minutes par le chien de garde et échoue aussitôt (bruit attendu, VOX-12).
 - Notifications : un abonné (l'iPhone de l'utilisateur), dernière inscription le 21/12 ; aucun retrait anormal depuis PUSH-07.
@@ -18,14 +18,12 @@
 - Rien d'entamé.
 
 ## Prochaines étapes (dans l'ordre)
-1. Dès que l'utilisateur a remplacé la clé Anthropic (point 75) : taskkill du processus qui écoute sur 3100 et de la surveillance, `services.sh`, question « dernier Conseil des ministres » → `answered`, plus de 401 dans `watch.log` au passage de traduction suivant ; OPS-05 ✅.
-2. Dès que l'utilisateur dit avoir rempli `alert-mail.env` : `powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/HP/bgs-ops/alert-mail.ps1 -Subject "Bic Gouv SN : essai" -Body "Essai de l'alerte."` → « mail sent », réception confirmée ; puis OPS-03 ✅.
-3. **BRAND-01** : nouvelle icône de l'app à partir du logo que l'utilisateur fournira : le redessiner en vectoriel avec sa police d'origine (l'identifier, montrer une comparaison avant), puis toutes les déclinaisons (iOS, Android adaptative, magasins).
-4. Suite de l'audit (plan à proposer d'abord) : finitions UI/UX ; erreurs avalées de l'app, visibles quand Sentry aura sa clé.
-5. Avant pnpm 13 : déplacer `auditConfig.ignoreGhsas` vers `audit.ignore` dans `pnpm-workspace.yaml` (avertissement de pnpm 12.30).
+1. Dès que l'utilisateur dit avoir rempli `alert-mail.env` : `powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/HP/bgs-ops/alert-mail.ps1 -Subject "Bic Gouv SN : essai" -Body "Essai de l'alerte."` → « mail sent », réception confirmée ; puis OPS-03 ✅.
+2. **BRAND-01** : nouvelle icône de l'app à partir du logo que l'utilisateur fournira : le redessiner en vectoriel avec sa police d'origine (l'identifier, montrer une comparaison avant), puis toutes les déclinaisons (iOS, Android adaptative, magasins).
+3. Suite de l'audit (plan à proposer d'abord) : finitions UI/UX ; erreurs avalées de l'app, visibles quand Sentry aura sa clé.
+4. Avant pnpm 13 : déplacer `auditConfig.ignoreGhsas` vers `audit.ignore` dans `pnpm-workspace.yaml` (avertissement de pnpm 12.30).
 
 ## Attend l'utilisateur (`.claude/session/A-FAIRE-UTILISATEUR.md`)
-- **Remplacer la clé Anthropic** dans `apps/api/.env.local` de la copie servie (point 75), puis prévenir.
 - Créer un mot de passe d'application Google, puis remplir `C:\Users\HP\bgs-ops\alert-mail.env` (`SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO`) ; prévenir pour l'e-mail d'essai.
 - Envoyer le logo (meilleure résolution, nom de la police s'il le connaît).
 - Renouveler le serveur des voix (ensuite : empreinte SSH comparée avec la console de l'hébergeur, état des modèles vérifié, VOX-12).
