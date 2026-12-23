@@ -1,6 +1,13 @@
 # Historique des sessions — Bic Gouv SN (archive : la reprise est dans STATUS.md ; ne lire ce fichier que pour un besoin précis)
 
 **Dernière mise à jour** : 26/10/2026 (2 h 20) · **Mode** : autonome prolongé (demande du 22/10). Actions de l'utilisateur : `.claude/session/A-FAIRE-UTILISATEUR.md` (rien d'urgent ; point 70 en pause).
+## 03/11 → 21/11, en bref (archivé de la reprise le 23/12)
+- **PUSH-07 (#456, 07/11)** : `seenAt` par abonnement, oubli après 90 jours de silence, « actifs sur 30 jours » dans la console ; défaut corrigé : l'app retirait puis recréait son abonnement à chaque ouverture. **NAV-01 (#455)** confirmé sur l'iPhone le 07/11.
+- **11/11** : clé Anthropic renouvelée par l'utilisateur (assistant `answered`) ; iPhone réinscrit aux notifications. Vérifié le 23/12 : un seul retrait depuis (14/11, réinscrit dans la seconde), dernière inscription le 21/12.
+- **21/11, OPS-02 (#461)** : panne de collecte du 12 au 21/11 (mémoire), chien de garde « BGS watchdog » toutes les 10 minutes.
+- **03/11** : notifications rétablies (interrupteur coupé sur l'iPhone) ; serveur des voix mis à jour (torch 2.13) ; Dependabot traité (#443, #444).
+- Film de présentation : projet à part, `C:\Users\HP\bgs-video`, dans sa propre session.
+
 
 ## 25-26/10 (nuit), en bref : questions signalées au banc, démarches mieux trouvées, iPhone sur TestFlight
 - **AST-30g (#423)** : chaque dimanche, le banc d'essai repose les questions signalées dans leur langue et leur mode, sans les juger ; leur nouvelle réponse (`.data/assistant/bench/flag-rechecks.json`) s'affiche sous le signalement dans la console, avec « même réponse » ou « réponse différente » ; ni le journal ni les fichiers gardés sans limite ne contiennent leur texte.

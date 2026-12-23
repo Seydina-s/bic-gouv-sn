@@ -1,55 +1,49 @@
 # Reprise — Bic Gouv SN
 
-**Mis à jour** : 21/11/2026 · **Mode** : standard (le mode autonome a pris fin le 03/11 à 20 h) · **main** : PUSH-07 (#456, déployé le 07/11 à 7 h 11, contrôlé le 11/11). Historique des sessions : `HISTORIQUE.md` (à ne lire que pour un besoin précis). Méthode : skill `session-rotation`.
+**Mis à jour** : 23/12/2026 vers 14 h · **Mode** : standard · **main** : OPS-02 (#461, 21/11). **PR #467 ouverte, non fusionnée** (bloquée par l'audit des dépendances, voir « En cours »). Historique : `HISTORIQUE.md` (à ne lire que pour un besoin précis). Méthode : skill `session-rotation`.
 
 ## État
-- Services locaux en marche (`bash /c/Users/HP/bgs-ops/services.sh` relance ce qui est tombé) : API 3100, console 3001, surveillance des 22 sites + der.sn, filtre public 3200 + tunnel ngrok, boucle des voix (Metro 8081 retiré le 21/11 : l'iPhone utilise TestFlight). Déploiement du 03/11 à 14 h 14. Journaux `api.log` et `watch.log` désormais complétés à chaque redémarrage (20 000 lignes, ligne « ===== restarted … »), plus jamais écrasés. L'ordinateur se met en veille (rien ne tourne pendant ce temps).
-- **21/11 : panne de collecte du 12/11 au 21/11** (ERREURS.md, OPS-02) : surveillance tombée faute de mémoire (machine saturée par d'autres projets), jamais relancée. Relancée, articles du 13 au 19/11 rattrapés. Désormais la tâche Windows « BGS watchdog » lance `bgs-ops/watchdog.sh` toutes les 10 minutes (relance + `logs/watchdog.log`), avertissement Windows si aucun passage depuis plus d'une heure ; `deploy.sh` prend son verrou. Traductions des articles reparties (la surveillance lit la nouvelle clé).
-- **NAV-01 terminé** : l'utilisateur a confirmé sur l'iPhone le 07/11 (« ça marche à merveille ») : article ouvert depuis une notification, app fermée, avec flèche de retour et geste du bord gauche (#455). Lancements d'une mise à jour : `npx eas-cli@latest update:insights <groupe> --platform ios --days 1`.
-- **11/11 : clé Anthropic de l'API renouvelée par l'utilisateur** dans `apps/api/.env.local` (l'ancienne donnait 401 : assistant « unavailable », et le projet du film, qui passe par l'API, échouait). API redémarrée à 17 h 55 : vraie question « dernier Conseil des ministres » → `answered`, plus de 401 dans `api.log`. Redémarrer l'API seule : `taskkill` du processus qui écoute sur 3100 (`netstat -ano | grep ":3100 .*LISTENING"`), puis `services.sh`.
-- **11/11 : notifications** : l'iPhone était désinscrit depuis le 07/11 à 0 h 12 (séquelle de l'ancien défaut, ERREURS.md « Suite (11/11) ») ; réinscrit le 11/11 à 13 h UTC après ouverture de l'app (1 abonné, `seenAt` frais). Surveiller qu'aucun `DELETE /v1/push/subscription` ne réapparaît dans `api.log`.
-- **Film de présentation (motion design)** : projet à part, hors dépôt, `C:\Users\HP\bgs-video` (son propre CLAUDE.md, START.md, SUIVI.md, références analysées). Il se mène dans sa propre session, pas ici. Skill `regarder-video` créée le 11/11 (yt-dlp + ffmpeg via `pip --user`, `python -m yt_dlp`).
-- **PUSH-07 (07/11, livré)** : date du dernier signe de vie de chaque abonnement (`seenAt` dans le fichier, colonne `seen_at`, migration 016), oubli des téléphones muets depuis 90 jours avant chaque envoi (`forgetSilent` dans `expo-push-provider.ts`), total « actifs sur 30 jours » dans la console (`activeLastMonth`), retrait unique de l'abonnement par l'app quand le téléphone refuse les notifications. Défaut trouvé en chemin et corrigé : l'app retirait puis recréait son abonnement à chaque ouverture (ERREURS.md, 07/11). Backlog, decisions.md, ERREURS.md et `~/.claude/ERREURS-GLOBALES.md` déjà à jour.
-- **Notifications : réglé le 03/11.** La cause était l'interrupteur de l'app, coupé sur l'iPhone de l'utilisateur (serveur et Apple remettaient bien : accusés « ok » à 15 h 49 et 15 h 50). Réactivé, réinscription vue à 16 h 17, essai remis par Apple (ERREURS.md). Leçon : PUSH-07 (rendre visible un abonnement que le téléphone ne confirme plus). Un seul abonné (son téléphone, fr, heures calmes 22 h–7 h UTC).
-- Surveillance des sites : #442 puis #446 déployées : n'écrit plus que les nouveaux échecs, ceux qui disparaissent (seulement quand leur site a été relu) et un rappel par jour ; vérifié sur plusieurs passages réels.
-- Audit : accessibilité 103/103 écrans ; erreurs avalées recensées (43 dans l'app et la console) : la console écrit maintenant la cause technique au journal de son serveur (#447) ; dans l'app, rien n'est visible tant que Sentry n'a pas de clé (point 11 de `A-FAIRE-UTILISATEUR.md`).
-- Voix (serveur `voices@95.216.167.95`, clé `~/.ssh/bic_gouv_ai`) : français et anglais finis ; wolof en cours (environ 3 150 restants le 03/11). **Serveur à jour le 03/11 à 15 h 55** (point 71 accepté) : torch 2.13, certifi, filelock, setuptools ; sauvegarde `~/voices/*.bak-0311` ; essai wolof + français réussi ; boucle relancée.
-- Alertes Dependabot : voix traitées (#443 ; transformers et protobuf acceptés, décision du 09/10) ; npm : fast-uri et ip-address forcés, glob/minimatch/deepmerge acceptés (#444, decisions.md du 03/11).
-- Skills du projet : `verification`, `livraison` ; sous-agent `relecteur`. Banc de l'assistant chaque dimanche à 4 h (`bgs-ops/bench.sh`).
-- Modèle universel : `C:\Users\HP\Desktop\CLAUDE-MODELE-PROJET.md` ; y reporter chaque règle de `~/.claude/ERREURS-GLOBALES.md` (skill `alimenter-modele`).
+- Services locaux (`bash /c/Users/HP/bgs-ops/services.sh` relance ce qui est tombé, et la tâche Windows « BGS watchdog » le fait toutes les 10 minutes) : API 3100, console 3001, surveillance des sites, filtre public 3200 + tunnel ngrok, boucle des voix. L'ordinateur se met en veille (rien ne tourne alors).
+- **23/12 : deuxième panne de collecte, du 23/11 au 23/12** (ERREURS.md, 23/12) : après un redémarrage, le numéro de processus inscrit dans `.data/news.json.watch.lock` (4084) appartenait à vMix ; chaque relance refusait de démarrer. Verrou retiré à la main, surveillance relancée à 13 h 04 ; passage complet à 13 h 55, 0 échec ; articles des 22 et 23/12 dans l'app ; `watchdog.log` : « collection back ».
+- **Correctif OPS-04 (PR #467, branche `fix/watch-lock-after-reboot`, copie `-w2`)** : battement de cœur du verrou (`services/ingestion/src/lib/single-instance.ts`, rafraîchi chaque minute, repris après 15 minutes) ; `verify.sh` vert ; CI verte sauf « Secrets and dependencies ». **Pas encore en service** : la surveillance tourne avec l'ancien code jusqu'au `deploy.sh` après la fusion.
+- **Chien de garde (hors dépôt, `C:\Users\HP\bgs-ops`)** : alerte répétée toutes les 24 heures tant que la collecte est arrêtée, par avertissement Windows **et e-mail** (`alert-mail.ps1`, OPS-03, canal choisi par l'utilisateur le 23/12), e-mail « la collecte a repris » ; résultat de chaque envoi noté dans `logs/watchdog.log`. Essayé sur une copie isolée avec un faux état (4 cas conformes). Réglages : `bgs-ops/alert-mail.env`, **rempli par l'utilisateur seul, jamais lu** (mode d'emploi dans `bgs-ops/README.md`). Tant qu'il manque : « mail not configured » au journal.
+- **Serveur des voix (`95.216.167.95`) : abonnement expiré** (l'utilisateur, 23/12, non renouvelé). Son adresse répond avec une autre identité SSH (« REMOTE HOST IDENTIFICATION HAS CHANGED ») : **ne jamais accepter la nouvelle clé ni modifier `known_hosts`** ; la connexion échoue avant toute authentification. La boucle des voix est relancée toutes les 10 minutes par le chien de garde et échoue aussitôt (bruit attendu, VOX-12).
+- Notifications : un abonné (l'iPhone de l'utilisateur), dernière inscription le 21/12 ; aucun retrait anormal depuis PUSH-07.
+- iPhone : version TestFlight (canal `preview`), à recompiler avant son expiration vers le **13/01/2027**.
+- Modèle universel `C:\Users\HP\Desktop\CLAUDE-MODELE-PROJET.md` en 3.29 (23/12) ; `~/.claude/ERREURS-GLOBALES.md` à jour.
 
 ## En cours
-- Rien d'autre d'entamé. Alertes acceptées (glob, minimatch, deepmerge, uuid, transformers, protobuf, decode-uri-component) encore ouvertes sur GitHub : les marquer « tolerable risk » avec renvoi à decisions.md si l'utilisateur le souhaite.
+- **PR #467 bloquée** : l'audit `pnpm audit --audit-level high` de la CI trouve 3 failles critiques et 9 hautes publiées depuis le 21/11 : `cross-spawn` (≥ 7.1.1, via eslint), `vite` (≥ 8.3.7, via vitest), `pnpm` (≥ 12.10.0, `packageManager`), `ws` (≥ 8.23.0 via jsdom, ≥ 7.5.14 via react-devtools-core), `plist` (≥ 5.0.1), `parse5` (≥ 8.1.1), `domutils` (≥ 4.1.0). Toute PR est bloquée tant que main ne les corrige pas (tâche SEC-01 du backlog).
 
 ## Prochaines étapes (dans l'ordre)
-1. Relire `bgs-ops/logs/watchdog.log` (relances, ligne « alive » du jour, aucune « ALERT »). OPS-03 : demander à l'utilisateur quel canal porterait l'alerte jusqu'à son téléphone (jamais les notifications citoyennes).
-2. Vérifier dans `api.log` qu'aucun `DELETE /v1/push/subscription` n'a suivi la réinscription du 11/11 (sinon : défaut de PUSH-07 encore présent, à rouvrir).
-3. Suite de l'audit (proposer un plan à l'utilisateur avant de commencer) : finitions de l'interface (UI/UX, design) ; erreurs avalées de l'app (`grep -rn "catch {|.catch(() =>" apps/mobile/src`), à rendre visibles quand Sentry aura sa clé.
+1. **SEC-01** : dans la copie `-w4`, branche `chore/audit-1223` depuis `origin/main` : monter les dépendances directes ou forcer les versions corrigées (`pnpm.overrides`, comme fast-uri et ip-address le 03/11), `pnpm audit --audit-level high` à 0, `verify.sh`, livrer (skill `livraison`), decisions.md pour toute faille acceptée. Puis `gh pr update-branch 467` et relancer la fusion de #467 (`bash /c/Users/HP/bgs-ops/merge-queue.sh 467` ou `ship.sh`).
+2. Après la fusion de #467 : `deploy.sh`, puis vérifier que la surveillance écrit son verrou et le rafraîchit (date de `.data/news.json.watch.lock` de moins de 2 minutes).
+3. Dès que l'utilisateur dit avoir rempli `alert-mail.env` : `powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/HP/bgs-ops/alert-mail.ps1 -Subject "Bic Gouv SN : essai" -Body "Essai de l'alerte."` → « mail sent », réception confirmée par l'utilisateur ; puis OPS-03 ✅.
+4. **BRAND-01** : nouvelle icône de l'app (téléphone, App Store, Google Play) à partir du logo que l'utilisateur va fournir (qualité moyenne) : le redessiner en vectoriel, net à toutes les tailles, avec sa police d'origine (l'identifier et montrer une comparaison avant de redessiner) ; puis toutes les déclinaisons (iOS, Android adaptative, magasins).
+5. Suite de l'audit (plan à proposer d'abord) : finitions UI/UX ; erreurs avalées de l'app, visibles quand Sentry aura sa clé.
 
 ## Attend l'utilisateur (`.claude/session/A-FAIRE-UTILISATEUR.md`)
-- Rien de neuf (point 71 fait le 03/11).
-- Point 70 en pause : médias sur l'ordinateur jusqu'au choix d'un hébergement (aussi la fin des mises en veille).
-- iPhone : version **TestFlight** (canal `preview`), à recompiler avant son expiration vers le 13/01/2027.
+- Créer un mot de passe d'application Google, puis remplir `C:\Users\HP\bgs-ops\alert-mail.env` (`SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO`) ; prévenir pour l'e-mail d'essai.
+- Envoyer le logo (meilleure résolution, nom de la police s'il le connaît).
+- Renouveler le serveur des voix (ensuite : empreinte SSH comparée avec la console de l'hébergeur, état des modèles vérifié, VOX-12).
+- Point 70 en pause : hébergement des médias.
 
 ## Points d'attention
 - Tout texte visible par l'utilisateur en français ; commits et PR sans aucune mention de Claude (CLAUDE.md §15).
-- Ne jamais lire `.env*` (sauf `.env.example`), `.data/admin/**`, clés, `*.p8`. Pour tester une clé : passer par l'API (route qui l'utilise + journal), jamais par un script qui ouvre le fichier ; ne jamais écrire le nom d'un fichier de secrets de façon détournée pour passer le garde (refusé le 11/11, à juste titre). Le dossier Téléchargements n'est jamais touché. Un `grep` qui nomme `env` dans `scripts/test-stack.ts` est refusé par le garde du shell : utiliser Grep ou Read.
-- Surveiller un journal : `tail -F` rate des lignes sous Windows ; relire le nombre de lignes en boucle (`grep -ac "" fichier` toutes les 20 s).
-- Garde du shell : pas d'accent grave dans `node -e` ; `git push` seulement après `gitleaks git --redact … &&` ; pas de `sleep` long en avant-plan (utiliser Monitor).
+- Ne jamais lire `.env*` (sauf `.env.example`), `alert-mail.env`, `.data/admin/**`, clés, `*.p8`. Tester une clé par la route qui l'utilise + journal. Le dossier Téléchargements n'est jamais touché.
 - Jamais d'écriture dans la copie servie `C:\bic-gouv-sn` ; scripts jetables dans le dossier temporaire de la session. Relire `git diff --cached --name-only` avant chaque commit.
-- ESLint de tout le dépôt manque de mémoire (« Zone Allocation failed ») si une copie contient `apps/admin/.next` : le supprimer avant `verify.sh` (06/11).
-- **Une seule suite complète à la fois** sur la machine, même un `vitest` ou un `tsc` d'appoint.
-- Deux livraisons qui ajoutent une ligne en fin de `backlog.md` entrent en conflit : écrire au backlog après la fusion de l'autre.
-- `pnpm a11y` lit l'export web de l'app (`apps/mobile/build/web`) : refaire `pnpm --filter @bgs/mobile export:web` avant, sinon il audite une ancienne version (03/11 : 14 faux défauts).
-- L'API des tests de bout en bout tourne en `NODE_ENV=test` (`scripts/test-stack.ts`) : elle n'inscrit pas `PUSH_NOT_CONFIGURED`.
-- `deploy.sh` arrête la boucle des voix ; jamais `services.sh` ni `deploy.sh` dans un tube. Si `curl localhost:3100/v1/health` donne un 307 vers `/fr/…`, c'est un autre projet de l'utilisateur sur le port : ne pas l'arrêter.
+- Une seule suite complète à la fois sur la machine. Supprimer `apps/admin/.next` d'une copie avant `verify.sh`.
+- Deux livraisons qui ajoutent une ligne en fin de `backlog.md` entrent en conflit : écrire au backlog après la fusion de l'autre (SEC-01 puis #467 : `git merge origin/main` dans `-w2` si conflit).
+- `deploy.sh` arrête la boucle des voix ; jamais `services.sh` ni `deploy.sh` dans un tube. Un 307 vers `/fr/…` sur 3100 = autre projet de l'utilisateur : ne pas l'arrêter.
+- Surveiller un journal : relire le nombre de lignes en boucle (`grep -ac "" fichier`), pas `tail -F`. Le journal de `ship.sh` est dans le fichier de sortie donné, celui de la fusion dans `bgs-ops/logs/merge-<n>.log`.
+- Journal d'un job GitHub : `gh api repos/Seydina-s/bic-gouv-sn/actions/jobs/<id>/logs` contient des séquences d'échappement : rejouer plutôt le contrôle en local (`pnpm audit --audit-level high`).
 
 ## Repères
-- Démarrer : `bash /c/Users/HP/bgs-ops/services.sh` · scripts : `C:\Users\HP\bgs-ops\README.md` · livrer : skill `livraison`.
-- Tâches ouvertes : `pnpm backlog:open` · carte du code : `node ~/.claude/skills/session-rotation/scripts/map.mjs . --focus <dossier>`.
-- Notification silencieuse de contrôle (aucun affichage) : envoyer `{"to": <jeton>, "_contentAvailable": true, "priority": "normal"}` à `https://exp.host/--/api/v2/push/send`, puis l'accusé par `…/getReceipts`.
+- Démarrer : `bash /c/Users/HP/bgs-ops/services.sh` · scripts : `C:\Users\HP\bgs-ops\README.md` · livrer : skill `livraison` · tâches ouvertes : `pnpm backlog:open`.
+- Carte du code : `node ~/.claude/skills/session-rotation/scripts/map.mjs . --focus <dossier>`.
+- État de la collecte : `curl -s localhost:3100/v1/status/ingestion` (`report.checkedAt`) ; derniers articles : `/v1/news?limit=3`.
 
 ## Dernière vérification
-21/11 : collecte relancée (premier passage : 10 nouveaux articles), relance automatique essayée en vrai (surveillance arrêtée à la main, relancée par la tâche), alerte essayée avec un faux état (4 cas conformes). 11/11 : API saine (200), assistant `answered` avec la nouvelle clé, 1 abonné aux notifications (`seenAt` du jour), tunnel public 200. 07/11 : PUSH-07, `verify.sh` complet vert (installation, lint, types, format, tests avec couverture) ; tests des notifications de l'API verts (48, fichier et PostgreSQL), tests de l'app `NotificationsProvider` + `data` verts (le test « is renewed at each opening » échouait avant le correctif). NAV-01 confirmé sur l'iPhone par l'utilisateur.
+23/12 : `verify.sh` complet vert sur `-w2` (installation, lint, types, format, tests avec couverture) ; tests du verrou 6/6 (dont la reproduction de la panne) ; CI de #467 verte sauf l'audit des dépendances (12 failles hautes/critiques, rejouées en local) ; collecte : passage à 13 h 55 sans échec ; chien de garde essayé sur copie isolée.
 
 <!-- fin de la reprise -->
