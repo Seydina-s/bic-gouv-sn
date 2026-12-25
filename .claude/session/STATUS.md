@@ -1,6 +1,6 @@
 # Reprise — Bic Gouv SN
 
-**Mis à jour** : 23/12/2026 vers 15 h 50 · **Mode** : standard · **main** : OPS-04 (#467, déployé le 23/12 à 15 h 13), après SEC-01 (#468). Historique : `HISTORIQUE.md` (à ne lire que pour un besoin précis). Méthode : skill `session-rotation`.
+**Mis à jour** : 25/12/2026 vers 19 h · **Mode** : standard · **main** : OPS-04 (#467, déployé le 23/12 à 15 h 13), après SEC-01 (#468). Historique : `HISTORIQUE.md` (à ne lire que pour un besoin précis). Méthode : skill `session-rotation`.
 
 ## État
 - Services locaux (`bash /c/Users/HP/bgs-ops/services.sh` relance ce qui est tombé, et la tâche Windows « BGS watchdog » le fait toutes les 10 minutes) : API 3100, console 3001, surveillance des sites, filtre public 3200 + tunnel ngrok, boucle des voix. L'ordinateur se met en veille (rien ne tourne alors).
@@ -12,6 +12,7 @@
 - **Serveur des voix (`95.216.167.95`) : abonnement expiré** (l'utilisateur, 23/12, non renouvelé). Son adresse répond avec une autre identité SSH (« REMOTE HOST IDENTIFICATION HAS CHANGED ») : **ne jamais accepter la nouvelle clé ni modifier `known_hosts`** ; la connexion échoue avant toute authentification. La boucle des voix est relancée toutes les 10 minutes par le chien de garde et échoue aussitôt (bruit attendu, VOX-12).
 - Notifications : un abonné (l'iPhone de l'utilisateur), dernière inscription le 21/12 ; aucun retrait anormal depuis PUSH-07.
 - iPhone : version TestFlight (canal `preview`), à recompiler avant son expiration vers le **13/01/2027**.
+- **claude-mem** : modèle passé le 25/12 de l'alias « sonnet » (refusé) à `claude-sonnet-5-5` (tâches simples `claude-haiku-5-5`) ; sauvegarde `~/.claude-mem/settings.json.bak-20261225`.
 - Modèle universel `C:\Users\HP\Desktop\CLAUDE-MODELE-PROJET.md` en 3.29 (23/12) ; `~/.claude/ERREURS-GLOBALES.md` à jour.
 
 ## En cours
@@ -19,13 +20,12 @@
 
 ## Prochaines étapes (dans l'ordre)
 1. Dès que l'utilisateur dit avoir rempli `alert-mail.env` : `powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/HP/bgs-ops/alert-mail.ps1 -Subject "Bic Gouv SN : essai" -Body "Essai de l'alerte."` → « mail sent », réception confirmée ; puis OPS-03 ✅.
-2. **BRAND-01** : nouvelle icône de l'app à partir du logo que l'utilisateur fournira : le redessiner en vectoriel avec sa police d'origine (l'identifier, montrer une comparaison avant), puis toutes les déclinaisons (iOS, Android adaptative, magasins).
+2. **Nouvelle icône (BRAND-01, piste A choisie le 25/12)** : elle n'apparaît qu'après une compilation native (pas de mise à jour à distance) ; proposer la recompilation TestFlight (nécessaire de toute façon avant le 13/01/2027) et Android.
 3. Suite de l'audit (plan à proposer d'abord) : finitions UI/UX ; erreurs avalées de l'app, visibles quand Sentry aura sa clé.
 4. Avant pnpm 13 : déplacer `auditConfig.ignoreGhsas` vers `audit.ignore` dans `pnpm-workspace.yaml` (avertissement de pnpm 12.30).
 
 ## Attend l'utilisateur (`.claude/session/A-FAIRE-UTILISATEUR.md`)
 - Créer un mot de passe d'application Google, puis remplir `C:\Users\HP\bgs-ops\alert-mail.env` (`SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO`) ; prévenir pour l'e-mail d'essai.
-- Envoyer le logo (meilleure résolution, nom de la police s'il le connaît).
 - Renouveler le serveur des voix (ensuite : empreinte SSH comparée avec la console de l'hébergeur, état des modèles vérifié, VOX-12).
 - Point 70 en pause : hébergement des médias.
 
